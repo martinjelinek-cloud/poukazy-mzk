@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Poukazy">
+<meta name="theme-color" content="#FCF0EF">
+<title>Poukazy</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--pk:#EE8A9C;--pkd:#D9607A;--pks:#FCF0EF;--pkl:#F8E1E5;--nv:#3B4A73;--nvd:#262F52;--mu:#7A84A0;--ok:#3E7A4B;--okb:#E7F4EA;--bad:#B6405A;--badb:#FBE3E7;
+  --sh:0 1px 2px rgba(38,47,82,.04),0 12px 32px -8px rgba(38,47,82,.12);--btn:linear-gradient(180deg,#56669A 0%,#3B4A73 45%,#262F52 100%);
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--pks)}
+body{font:17px/1.45 Inter,system-ui,-apple-system,sans-serif;color:var(--nv);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+h1,h2,h3{font-family:Montserrat,sans-serif;font-weight:700;margin:0;letter-spacing:-.01em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit;color:var(--nv)}
+.hide{display:none!important}
+
+/* rozložení */
+header{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(var(--st) + 10px) 20px 10px;background:rgba(252,240,239,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;gap:12px}
+header h1{font-size:26px;flex:1}
+.hbtn{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#fff;box-shadow:var(--sh)}
+.hbtn svg{width:22px;height:22px}
+main{padding:calc(var(--st) + 70px) 16px calc(var(--sb) + 104px);max-width:560px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid #F6E4E7;display:flex;padding:8px 6px calc(var(--sb) + 8px)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:500;color:var(--mu);padding:4px 0;position:relative}
+nav button svg{width:27px;height:27px}
+nav button.on{color:var(--pkd)}
+.badge{position:absolute;top:0;left:calc(50% + 6px);background:var(--pkd);color:#fff;font:700 12px Inter,sans-serif;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
+
+/* karty a prvky */
+.card{background:#fff;border-radius:22px;box-shadow:var(--sh);padding:18px;margin-bottom:14px}
+.eye{font:600 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--pkd)}
+.muted{color:var(--mu);font-size:15px}
+.sec{font:600 13px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:22px 4px 10px}
+.big{width:100%;border-radius:18px;padding:18px;font-weight:600;font-size:18px;color:#fff;background:var(--btn);box-shadow:0 0 0 3px #fff,0 0 0 5px #F4BCC6,0 10px 22px -8px rgba(38,47,82,.55);display:flex;align-items:center;justify-content:center;gap:10px}
+.big:active{transform:scale(.985)}
+.big:disabled{opacity:.55}
+.big svg{width:22px;height:22px}
+.light{width:100%;border-radius:16px;padding:15px;font-weight:600;background:#fff;box-shadow:inset 0 0 0 1.5px var(--pkl);display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--pks);color:var(--nv);border-radius:999px;padding:6px 13px;font-weight:600;font-size:15px}
+.val{font:700 34px Montserrat,sans-serif}
+.val span{color:var(--pk)}
+.kod{display:inline-block;background:var(--pks);border-radius:12px;padding:6px 12px;font:700 17px Montserrat,sans-serif;letter-spacing:.05em}
+.stav{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px}
+.s-ok{background:var(--okb);color:var(--ok)}.s-bad{background:var(--badb);color:var(--bad)}.s-mid{background:#EEF0F6;color:var(--mu)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.line{padding:13px 2px;border-bottom:1px solid #F6E4E7;display:flex;align-items:center;gap:12px}
+.line:last-child{border-bottom:0}
+.line .t{flex:1;min-width:0}
+.line .t b{display:block;font-size:16px}
+.line .t small{color:var(--mu);font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{text-align:center;padding:34px 16px;color:var(--mu)}
+.empty svg{width:54px;height:54px;color:var(--pk);margin-bottom:6px}
+label.f{display:block;font-weight:600;font-size:15px;margin:16px 2px 6px}
+.inp{width:100%;border-radius:16px;border:1.5px solid #F3D3D9;padding:15px 16px;font-size:17px;background:#fff;outline:0;-webkit-appearance:none}
+.inp:focus{border-color:var(--pk);box-shadow:0 0 0 4px rgba(238,138,156,.18)}
+textarea.inp{min-height:84px;resize:none}
+.vals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vals button{background:#fff;border-radius:16px;padding:16px 8px;font:700 20px Montserrat,sans-serif;box-shadow:inset 0 0 0 1.5px var(--pkl)}
+.vals button.on{background:var(--pks);box-shadow:inset 0 0 0 2.5px var(--pk);color:var(--pkd)}
+.switch{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-weight:600}
+.sw{width:54px;height:32px;border-radius:16px;background:#E3E6EE;position:relative;transition:.2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:.2s}
+.sw.on{background:var(--pk)}.sw.on:after{left:25px}
+
+/* kamera */
+.cam{position:relative;border-radius:22px;overflow:hidden;background:#000;aspect-ratio:3/4;box-shadow:var(--sh)}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .frame{position:absolute;inset:18%;border-radius:24px;box-shadow:0 0 0 999px rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.9)}
+.cam .hint{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+
+/* PIN */
+#pinScreen{position:fixed;inset:0;z-index:50;background:var(--pks);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 26px calc(var(--sb) + 30px);text-align:center}
+#pinScreen img{width:96px;height:96px;border-radius:24px;box-shadow:var(--sh);margin-bottom:22px}
+#pinScreen h1{font-size:28px;margin-bottom:6px}
+.pinIn{width:100%;max-width:300px;text-align:center;font:700 32px Montserrat,sans-serif;letter-spacing:.35em;margin:22px 0 16px}
+
+/* spodní panel a hláška */
+#sheetBg{position:fixed;inset:0;background:rgba(38,47,82,.35);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+#sheetBg.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;border-radius:26px 26px 0 0;padding:12px 20px calc(var(--sb) + 22px);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-width:600px;margin:0 auto;max-height:88vh;overflow:auto}
+#sheet.on{transform:none}
+#sheet .grab{width:42px;height:5px;border-radius:3px;background:#E3E6EE;margin:0 auto 14px}
+#toast{position:fixed;left:16px;right:16px;top:calc(var(--st) + 12px);z-index:80;background:var(--nv);color:#fff;border-radius:18px;padding:15px 18px;font-weight:600;box-shadow:0 12px 32px -8px rgba(38,47,82,.5);transform:translateY(-150%);transition:transform .3s cubic-bezier(.2,.8,.2,1);text-align:center;max-width:520px;margin:0 auto}
+#toast.on{transform:none}
+#toast.err{background:var(--bad)}
+.spin{width:22px;height:22px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+.spin.dk{border-color:rgba(59,74,115,.2);border-top-color:var(--nv)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading{display:flex;justify-content:center;padding:40px}
+.demo{background:#FFF6D6;color:#7A5B00;border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:12px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="pinScreen" class="hide">
+  <img src="apple-touch-icon.png" alt="">
+  <h1>Poukazy</h1>
+  <div class="muted">Moje zdravá kůže</div>
+  <input id="pinInput" class="inp pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="PIN" autocomplete="off">
+  <button id="pinBtn" class="big" style="max-width:300px">Přihlásit</button>
+  <p class="muted" style="margin-top:18px">PIN zadáváte jen jednou.</p>
+</div>
+
+<header>
+  <h1 id="title">Objednávky</h1>
+  <button class="hbtn" id="refreshBtn" aria-label="Obnovit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+</header>
+
+<main>
+  <div id="demoNote" class="demo hide">Ukázkový režim – data nejsou skutečná.</div>
+
+  <!-- OBJEDNÁVKY -->
+  <section id="v-obj"></section>
+
+  <!-- OVĚŘIT -->
+  <section id="v-over" class="hide">
+    <div id="camBox" class="cam hide"><video id="video" playsinline muted></video><div class="frame"></div><div class="hint">Namiřte na QR kód poukazu</div></div>
+    <button id="scanBtn" class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Naskenovat QR kód</button>
+    <button id="stopBtn" class="light hide">Zavřít kameru</button>
+    <div class="sec">Nebo napište kód</div>
+    <div class="card">
+      <input id="kodInput" class="inp" placeholder="MZK-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.05em;font-weight:600">
+      <button id="kodBtn" class="light">Ověřit poukaz</button>
+    </div>
+    <div id="overVysledek"></div>
+  </section>
+
+  <!-- NOVÝ POUKAZ -->
+  <section id="v-novy" class="hide">
+    <div class="card">
+      <div class="eye">Hodnota poukazu</div>
+      <div class="vals" id="vals" style="margin-top:12px">
+        <button data-v="1000" class="on">1 000 Kč</button><button data-v="2000">2 000 Kč</button>
+        <button data-v="5000">5 000 Kč</button><button data-v="10000">10 000 Kč</button>
+      </div>
+      <label class="f" for="jinaHodnota">Jiná částka (Kč)</label>
+      <input id="jinaHodnota" class="inp" inputmode="numeric" placeholder="např. 1 500">
+      <label class="f" for="proInput">Pro koho (nepovinné)</label>
+      <input id="proInput" class="inp" placeholder="Jméno obdarovaného">
+      <label class="f" for="venInput">Věnování (nepovinné)</label>
+      <textarea id="venInput" class="inp" maxlength="180" placeholder="Krátké přání, vytiskne se na poukaz"></textarea>
+      <div class="switch"><span>Poslat e-mailem</span><button class="sw" id="poslatSw" aria-label="Poslat e-mailem"></button></div>
+      <input id="emailInput" class="inp hide" type="email" inputmode="email" placeholder="e-mail zákazníka" style="margin-top:12px">
+    </div>
+    <button id="vystavitBtn" class="big">Vystavit poukaz</button>
+    <div id="novyVysledek" style="margin-top:16px"></div>
+  </section>
+
+  <!-- POUKAZY -->
+  <section id="v-pouk" class="hide">
+    <input id="hledat" class="inp" type="search" placeholder="Hledat kód, jméno nebo e-mail" style="margin-bottom:14px">
+    <div id="seznam"></div>
+  </section>
+</main>
+
+<nav>
+  <button data-v="obj" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10.5 3 7.5 3a2.5 2.5 0 0 0 0 5M12 8s1.5-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>Objednávky<span id="badge" class="badge hide">0</span></button>
+  <button data-v="over"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Ověřit</button>
+  <button data-v="novy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Nový poukaz</button>
+  <button data-v="pouk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Poukazy</button>
+</nav>
+
+<div id="sheetBg"></div>
+<div id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div id="toast"></div>
+
+<script src="jsQR.js"></script>
+<script>
+(function(){
+'use strict';
+var API = (window.POUKAZY_CONFIG && window.POUKAZY_CONFIG.apiUrl) || '';
+var DEMO = !API || /[?&]demo=1/.test(location.search);
+var PIN_KEY = 'mzk-pin';
+var pin = ''; try { pin = localStorage.getItem(PIN_KEY) || ''; } catch(e) {}
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
+var kc = function(n){ return String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,' '); };
+var ICO = {
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10.5 3 7.5 3a2.5 2.5 0 0 0 0 5M12 8s1.5-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'
+};
+
+/* ---------- komunikace se skriptem ---------- */
+function api(akce, data){
+  data = data || {}; data.akce = akce; data.pin = pin;
+  if (DEMO) return demoApi(akce, data);
+  return fetch(API, { method:'POST', body: JSON.stringify(data) })
+    .then(function(r){ return r.json(); })
+    .then(function(r){ if (r && r.pin === false) { odhlasit(); } return r; })
+    .catch(function(){ return { ok:false, chyba:'Nepodařilo se spojit. Zkontrolujte internet a zkuste to znovu.' }; });
+}
+
+/* ---------- PIN ---------- */
+function ukazPin(){ $('pinScreen').classList.remove('hide'); setTimeout(function(){ $('pinInput').focus(); }, 300); }
+function odhlasit(){ pin=''; try{ localStorage.removeItem(PIN_KEY); }catch(e){} ukazPin(); }
+$('pinBtn').onclick = function(){
+  var b = this, val = $('pinInput').value.trim();
+  if (!val) return;
+  b.disabled = true; b.innerHTML = '<div class="spin"></div>';
+  pin = val;
+  api('ping').then(function(r){
+    b.disabled = false; b.textContent = 'Přihlásit';
+    if (r.ok) { try{ localStorage.setItem(PIN_KEY, pin); }catch(e){} $('pinScreen').classList.add('hide'); nactiObjednavky(); }
+    else { $('pinInput').value=''; toast(r.chyba || 'Špatný PIN', true); }
+  });
+};
+$('pinInput').addEventListener('keydown', function(e){ if (e.key==='Enter') $('pinBtn').click(); });
+
+/* ---------- navigace ---------- */
+var TITULKY = { obj:'Objednávky', over:'Ověřit poukaz', novy:'Nový poukaz', pouk:'Poukazy' };
+var aktivni = 'obj';
+document.querySelectorAll('nav button').forEach(function(b){
+  b.onclick = function(){ prepni(b.dataset.v); };
+});
+function prepni(v){
+  aktivni = v;
+  document.querySelectorAll('nav button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v); });
+  ['obj','over','novy','pouk'].forEach(function(x){ $('v-'+x).classList.toggle('hide', x!==v); });
+  $('title').textContent = TITULKY[v];
+  $('refreshBtn').classList.toggle('hide', v==='novy' || v==='over');
+  if (v!=='over') zastavKameru();
+  if (v==='obj') nactiObjednavky();
+  if (v==='pouk') nactiPoukazy();
+  window.scrollTo(0,0);
+}
+$('refreshBtn').onclick = function(){
+  if (aktivni==='obj') nactiObjednavky(true);
+  if (aktivni==='pouk') nactiPoukazy();
+};
+
+/* ---------- OBJEDNÁVKY ---------- */
+var objData = null;
+function nactiObjednavky(kontrolaGmailu){
+  var v = $('v-obj');
+  if (!objData || kontrolaGmailu) v.innerHTML = '<div class="loading"><div class="spin dk"></div></div>';
+  api(kontrolaGmailu ? 'zkontrolovat' : 'prehled').then(function(r){
+    if (!r.ok) { v.innerHTML = '<div class="card empty">'+esc(r.chyba)+'</div>'; return; }
+    objData = r; vykresliObjednavky();
+  });
+}
+function vykresliObjednavky(){
+  var r = objData, h = '';
+  var badge = $('badge');
+  badge.textContent = r.cekajici.length; badge.classList.toggle('hide', !r.cekajici.length);
+  if (!r.cekajici.length) {
+    h += '<div class="card empty">'+ICO.gift+'<div style="font-weight:600;color:var(--nv);font-size:18px">Vše vyřízeno</div><div>Žádná objednávka nečeká na odeslání.</div></div>';
+  } else {
+    h += '<div class="sec">Čeká na odeslání</div>';
+    r.cekajici.forEach(function(o, i){
+      var chyba = o.stav.indexOf('Chyba')===0;
+      h += '<div class="card">'+
+        '<div class="row"><div class="eye">Objednávka '+esc(o.cislo)+'</div><div class="muted">'+esc(o.datum)+'</div></div>'+
+        '<div class="chips">'+o.poukazy.map(function(x){ return '<span class="chip">'+kc(x)+' Kč</span>'; }).join('')+'</div>'+
+        '<div class="muted">'+esc(o.jmeno||'')+(o.jmeno&&o.email?' · ':'')+esc(o.email||'')+'</div>'+
+        (o.platba?'<div class="muted">Platba: '+esc(o.platba)+'</div>':'')+
+        (o.pro?'<div class="muted">Pro: <b style="color:var(--nv)">'+esc(o.pro)+'</b></div>':'')+
+        (chyba?'<div class="stav s-bad" style="margin-top:10px">'+esc(o.stav)+'</div>':'')+
+        '<button class="big" style="margin-top:16px" data-i="'+i+'">'+ICO.check+' Zaplaceno – odeslat poukaz</button>'+
+      '</div>';
+    });
+  }
+  if (r.odeslane.length) {
+    h += '<div class="sec">Odeslané</div><div class="card" style="padding:4px 16px">';
+    r.odeslane.forEach(function(o){
+      h += '<div class="line"><div class="t"><b>'+o.poukazy.map(function(x){return kc(x)+' Kč';}).join(' + ')+'</b><small>'+esc(o.email)+' · '+esc(o.kody)+'</small></div><span class="stav s-ok" style="padding:4px 10px;font-size:13px">'+ICO.check.replace('<svg','<svg width="14" height="14"')+'</span></div>';
+    });
+    h += '</div>';
+  }
+  h += '<p class="muted" style="text-align:center;margin-top:18px">Nové objednávky se kontrolují samy každých 5 minut.'+(r.cas?'<br>Aktualizováno '+esc(r.cas):'')+'</p>';
+  $('v-obj').innerHTML = h;
+  $('v-obj').querySelectorAll('button[data-i]').forEach(function(b){
+    b.onclick = function(){ potvrditOdeslani(objData.cekajici[+b.dataset.i]); };
+  });
+}
+function potvrditOdeslani(o){
+  var bezEmailu = !/@/.test(o.email||'');
+  sheet(
+    '<div class="eye">Objednávka '+esc(o.cislo)+'</div>'+
+    '<h2 style="font-size:24px;margin:6px 0 12px">Odeslat poukaz?</h2>'+
+    '<div class="chips">'+o.poukazy.map(function(x){ return '<span class="chip">'+kc(x)+' Kč</span>'; }).join('')+'</div>'+
+    '<p class="muted" style="margin:6px 0 4px">Než ťuknete, zkontrolujte v aplikaci Shoptet, že je objednávka <b style="color:var(--nv)">Placeno</b>.</p>'+
+    (bezEmailu?'<label class="f" for="shEmail">E-mail zákazníka</label><input id="shEmail" class="inp" type="email" inputmode="email" placeholder="e-mail z objednávky">':'<p class="muted">Poukaz přijde na <b style="color:var(--nv)">'+esc(o.email)+'</b>.</p>')+
+    '<button id="shGo" class="big" style="margin-top:18px">'+ICO.check+' Ano, odeslat</button>'+
+    '<button id="shNo" class="light">Zpět</button>'
+  );
+  $('shNo').onclick = zavriSheet;
+  $('shGo').onclick = function(){
+    var b = this, email = bezEmailu ? ($('shEmail').value||'').trim() : '';
+    if (bezEmailu && !/@/.test(email)) { toast('Doplňte e-mail zákazníka', true); return; }
+    b.disabled = true; b.innerHTML = '<div class="spin"></div> Odesílám…';
+    api('odeslat', { cislo:o.cislo, email:email }).then(function(r){
+      if (r.ok) { zavriSheet(); toast('Poukaz odeslán ✓'); nactiObjednavky(); }
+      else { b.disabled=false; b.innerHTML = ICO.check+' Ano, odeslat'; toast(r.chyba || 'Nepodařilo se odeslat', true); }
+    });
+  };
+}
+
+/* ---------- OVĚŘIT ---------- */
+var stream = null, scanTimer = null, canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently:true });
+$('scanBtn').onclick = function(){
+  $('overVysledek').innerHTML = '';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Kamera není dostupná – napište kód ručně', true); return; }
+  navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' }, audio:false }).then(function(s){
+    stream = s; var v = $('video'); v.srcObject = s; v.play();
+    $('camBox').classList.remove('hide'); $('scanBtn').classList.add('hide'); $('stopBtn').classList.remove('hide');
+    scanTimer = setInterval(skenuj, 250);
+  }).catch(function(){ toast('Povolte prosím přístup ke kameře', true); });
+};
+$('stopBtn').onclick = zastavKameru;
+function zastavKameru(){
+  if (scanTimer) clearInterval(scanTimer); scanTimer = null;
+  if (stream) stream.getTracks().forEach(function(t){ t.stop(); }); stream = null;
+  $('camBox').classList.add('hide'); $('scanBtn').classList.remove('hide'); $('stopBtn').classList.add('hide');
+}
+function skenuj(){
+  var v = $('video');
+  if (!v.videoWidth) return;
+  var w = 480, h = Math.round(v.videoHeight * w / v.videoWidth);
+  canvas.width = w; canvas.height = h; ctx.drawImage(v, 0, 0, w, h);
+  var img = ctx.getImageData(0, 0, w, h);
+  var code = window.jsQR && jsQR(img.data, w, h, { inversionAttempts:'dontInvert' });
+  if (code && code.data) { if (navigator.vibrate) navigator.vibrate(60); zastavKameru(); overit(code.data); }
+}
+$('kodBtn').onclick = function(){ var k = $('kodInput').value.trim(); if (k) overit(k); };
+$('kodInput').addEventListener('keydown', function(e){ if (e.key==='Enter') $('kodBtn').click(); });
+function overit(text){
+  var box = $('overVysledek');
+  box.innerHTML = '<div class="loading"><div class="spin dk"></div></div>';
+  api('poukaz', { kod:text }).then(function(r){
+    if (!r.ok) { box.innerHTML = '<div class="card empty">'+esc(r.chyba)+'</div>'; return; }
+    box.innerHTML = kartaPoukazu(r.poukaz, true);
+    navazTlacitka(box, r.poukaz);
+    box.scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+}
+function tridaStavu(s){ return s==='Platný'?'s-ok':(s==='Uplatněný'||s==='Prošlý'||s==='Stornovaný'||s==='Neexistuje')?'s-bad':'s-mid'; }
+function kartaPoukazu(p, velka){
+  if (p.stav==='Neexistuje') return '<div class="card" style="text-align:center"><div class="stav s-bad" style="font-size:17px">Poukaz neexistuje</div><p class="muted">Kód '+esc(p.kod)+' v evidenci není. Zkontrolujte, že je napsaný správně.</p></div>';
+  return '<div class="card" style="text-align:center">'+
+    '<div class="eye">Dárkový poukaz</div>'+
+    '<div class="val" style="margin:4px 0 8px">'+esc(p.hodnota)+' <span>Kč</span></div>'+
+    '<div class="kod">'+esc(p.kod)+'</div><br>'+
+    '<div class="stav '+tridaStavu(p.stav)+'" style="margin:14px 0 6px;font-size:17px">'+(p.stav==='Platný'?ICO.check.replace('<svg','<svg width="18" height="18"')+' Platný':esc(p.stav))+'</div>'+
+    (p.platiDo?'<div class="muted">Platí do '+esc(p.platiDo)+'</div>':'')+
+    (p.pro?'<div class="muted">Pro: '+esc(p.pro)+'</div>':'')+
+    (p.uplatneno?'<div class="muted">Uplatněno '+esc(p.uplatneno)+'</div>':'')+
+    (p.stav==='Platný'?'<button class="big" data-a="uplatnit" style="margin-top:18px">'+ICO.check+' Uplatnit poukaz</button>':'')+
+    (velka?'':'<button class="light" data-a="znovu">'+ICO.mail+' Poslat znovu e-mailem</button>')+
+  '</div>';
+}
+function navazTlacitka(box, p){
+  var u = box.querySelector('[data-a=uplatnit]');
+  if (u) u.onclick = function(){
+    sheet('<h2 style="font-size:24px;margin-bottom:8px">Uplatnit poukaz?</h2>'+
+      '<p class="muted">Poukaz <b style="color:var(--nv)">'+esc(p.kod)+'</b> v hodnotě <b style="color:var(--nv)">'+esc(p.hodnota)+' Kč</b> se označí jako použitý. Znovu ho už nepůjde uplatnit.</p>'+
+      '<button id="shGo" class="big" style="margin-top:16px">'+ICO.check+' Ano, uplatnit</button><button id="shNo" class="light">Zpět</button>');
+    $('shNo').onclick = zavriSheet;
+    $('shGo').onclick = function(){
+      var b = this; b.disabled = true; b.innerHTML = '<div class="spin"></div> Ukládám…';
+      api('uplatnit', { kod:p.kod }).then(function(r){
+        if (r.ok) { zavriSheet(); toast('Poukaz uplatněn ✓'); box.innerHTML = kartaPoukazu(r.data, true); }
+        else { b.disabled=false; b.innerHTML = ICO.check+' Ano, uplatnit'; toast(r.chyba, true); }
+      });
+    };
+  };
+  var z = box.querySelector('[data-a=znovu]');
+  if (z) z.onclick = function(){
+    var b = this; b.disabled = true; b.innerHTML = '<div class="spin dk"></div>';
+    api('znovu', { kod:p.kod }).then(function(r){
+      b.disabled = false; b.innerHTML = ICO.mail+' Poslat znovu e-mailem';
+      toast(r.ok ? 'Odesláno na '+r.email : r.chyba, !r.ok);
+    });
+  };
+}
+
+/* ---------- NOVÝ POUKAZ ---------- */
+var hodnota = 1000, poslat = false;
+document.querySelectorAll('#vals button').forEach(function(b){
+  b.onclick = function(){ hodnota = +b.dataset.v; $('jinaHodnota').value=''; document.querySelectorAll('#vals button').forEach(function(x){ x.classList.toggle('on', x===b); }); };
+});
+$('jinaHodnota').addEventListener('input', function(){ var n = parseInt(this.value.replace(/\D/g,''),10); if (n) { hodnota = n; document.querySelectorAll('#vals button').forEach(function(x){ x.classList.remove('on'); }); } });
+$('poslatSw').onclick = function(){ poslat = !poslat; this.classList.toggle('on', poslat); $('emailInput').classList.toggle('hide', !poslat); if (poslat) $('emailInput').focus(); };
+$('vystavitBtn').onclick = function(){
+  var email = $('emailInput').value.trim();
+  if (poslat && !/@/.test(email)) { toast('Doplňte e-mail zákazníka', true); return; }
+  sheet('<h2 style="font-size:24px;margin-bottom:10px">Vystavit poukaz?</h2>'+
+    '<div class="val" style="margin-bottom:6px">'+kc(hodnota)+' <span>Kč</span></div>'+
+    ($('proInput').value.trim()?'<p class="muted" style="margin:0">Pro: '+esc($('proInput').value.trim())+'</p>':'')+
+    '<p class="muted">'+(poslat?'Poukaz se pošle na '+esc(email)+'.':'Poukaz si potom můžete vytisknout nebo poslat dál.')+'</p>'+
+    '<button id="shGo" class="big" style="margin-top:12px">'+ICO.check+' Vystavit</button><button id="shNo" class="light">Zpět</button>');
+  $('shNo').onclick = zavriSheet;
+  $('shGo').onclick = function(){
+    var b = this; b.disabled = true; b.innerHTML = '<div class="spin"></div> Vytvářím poukaz…';
+    api('vystavit', { hodnota:hodnota, pro:$('proInput').value.trim(), venovani:$('venInput').value.trim(), email:email, poslat:poslat }).then(function(r){
+      if (!r.ok) { b.disabled=false; b.innerHTML = ICO.check+' Vystavit'; toast(r.chyba, true); return; }
+      zavriSheet(); toast(r.poslano ? 'Poukaz vystaven a odeslán ✓' : 'Poukaz vystaven ✓');
+      var pdfUrl = r.pdf ? URL.createObjectURL(b64Blob(r.pdf, 'application/pdf')) : '';
+      $('novyVysledek').innerHTML = '<div class="card" style="text-align:center"><div class="eye">Hotovo</div><div class="val" style="margin:4px 0 8px">'+esc(r.hodnota)+' <span>Kč</span></div><div class="kod">'+esc(r.kod)+'</div>'+
+        (r.pdf?'<button id="shareBtn" class="big" style="margin-top:18px">'+ICO.share+' Sdílet / vytisknout PDF</button>':'')+
+        '<button id="dalsiBtn" class="light">Vystavit další poukaz</button></div>';
+      if (r.pdf) $('shareBtn').onclick = function(){
+        var f = new File([b64Blob(r.pdf,'application/pdf')], 'Darkovy poukaz '+r.kod+'.pdf', { type:'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files:[f] })) navigator.share({ files:[f], title:'Dárkový poukaz' }).catch(function(){});
+        else window.open(pdfUrl, '_blank');
+      };
+      $('dalsiBtn').onclick = function(){ ['proInput','venInput','emailInput','jinaHodnota'].forEach(function(id){ $(id).value=''; }); $('novyVysledek').innerHTML=''; window.scrollTo(0,0); };
+      $('novyVysledek').scrollIntoView({ behavior:'smooth' });
+    });
+  };
+};
+function b64Blob(b64, typ){ var bin = atob(b64), a = new Uint8Array(bin.length); for (var i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new Blob([a], { type:typ }); }
+
+/* ---------- POUKAZY ---------- */
+var hledatTimer = null;
+$('hledat').addEventListener('input', function(){ clearTimeout(hledatTimer); hledatTimer = setTimeout(nactiPoukazy, 450); });
+function nactiPoukazy(){
+  var box = $('seznam');
+  box.innerHTML = '<div class="loading"><div class="spin dk"></div></div>';
+  api('poukazy', { hledat:$('hledat').value }).then(function(r){
+    if (!r.ok) { box.innerHTML = '<div class="card empty">'+esc(r.chyba)+'</div>'; return; }
+    if (!r.poukazy.length) { box.innerHTML = '<div class="card empty">'+ICO.gift+'<div>Žádné poukazy</div></div>'; return; }
+    box.innerHTML = '<div class="card" style="padding:4px 16px">'+r.poukazy.map(function(p, i){
+      return '<div class="line" data-i="'+i+'" style="cursor:pointer"><div class="t"><b>'+esc(p.hodnota)+' Kč · '+esc(p.kod)+'</b><small>'+(p.pro?esc(p.pro)+' · ':'')+'do '+esc(p.platiDo)+'</small></div><span class="stav '+tridaStavu(p.stav)+'" style="padding:4px 11px;font-size:13px">'+esc(p.stav)+'</span></div>';
+    }).join('')+'</div>';
+    box.querySelectorAll('.line').forEach(function(l){
+      l.onclick = function(){
+        var p = r.poukazy[+l.dataset.i];
+        sheet('<div id="shKarta">'+kartaPoukazu(p, false).replace('class="card"','class=""')+'</div>');
+        navazTlacitka($('shKarta'), p);
+      };
+    });
+  });
+}
+
+/* ---------- spodní panel a hláška ---------- */
+function sheet(html){ $('sheetBody').innerHTML = html; $('sheetBg').classList.add('on'); $('sheet').classList.add('on'); }
+function zavriSheet(){ $('sheetBg').classList.remove('on'); $('sheet').classList.remove('on'); }
+$('sheetBg').onclick = zavriSheet;
+var toastTimer = null;
+function toast(t, chyba){ var e = $('toast'); e.textContent = t; e.classList.toggle('err', !!chyba); e.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ e.classList.remove('on'); }, 2600); }
+
+/* ---------- ukázkový režim (bez napojení) ---------- */
+var demo = {
+  cekajici:[{cislo:'2026000014',datum:'18. 12. 19:42',email:'jana.novakova@email.cz',jmeno:'Jana Nováková',platba:'Apple Pay',poukazy:[2000],pro:'Maminka',venovani:'Ať se máš krásně',stav:'Čeká na platbu',kody:''},
+            {cislo:'2026000013',datum:'18. 12. 11:05',email:'petr.svoboda@email.cz',jmeno:'Petr Svoboda',platba:'Online platba kartou',poukazy:[1000,1000],pro:'',venovani:'',stav:'Čeká na platbu',kody:''}],
+  odeslane:[{cislo:'2026000012',datum:'17. 12.',email:'eva.k@email.cz',poukazy:[5000],kody:'MZK-7K4Q-2PHD',stav:'Odesláno'}],
+  poukazy:[{kod:'MZK-7K4Q-2PHD',hodnota:'5 000',stav:'Platný',platiDo:'15. 6. 2027',pro:'Eva'},{kod:'MZK-R8TW-N3XA',hodnota:'1 000',stav:'Uplatněný',platiDo:'2. 5. 2027',uplatneno:'10. 12. 2026 9:40',pro:''}]
+};
+function demoApi(akce, d){
+  return new Promise(function(res){ setTimeout(function(){
+    if (akce==='ping') return res({ ok:true });
+    if (akce==='prehled'||akce==='zkontrolovat') return res({ ok:true, cekajici:demo.cekajici, odeslane:demo.odeslane, cas:'teď' });
+    if (akce==='odeslat') { var i = demo.cekajici.findIndex(function(o){return o.cislo===d.cislo;}); var o = demo.cekajici.splice(i,1)[0]; o.kody='MZK-DEMO-0001'; demo.odeslane.unshift(o); return res({ ok:true, kody:o.kody }); }
+    if (akce==='poukaz') { var k = String(d.kod).toUpperCase(); var p = demo.poukazy.find(function(x){return k.indexOf(x.kod)>=0;}) || { kod:k, stav:'Neexistuje' }; return res({ ok:true, poukaz:p }); }
+    if (akce==='uplatnit') { var q = demo.poukazy.find(function(x){return x.kod===d.kod;}); q.stav='Uplatněný'; q.uplatneno='právě teď'; return res({ ok:true, data:q }); }
+    if (akce==='vystavit') { var n={kod:'MZK-NEW1-DEMO',hodnota:kc(d.hodnota),stav:'Platný',platiDo:'16. 6. 2027',pro:d.pro}; demo.poukazy.unshift(n); return res({ ok:true, kod:n.kod, hodnota:n.hodnota, poslano:!!d.poslat }); }
+    if (akce==='poukazy') { var s=(d.hledat||'').toLowerCase(); return res({ ok:true, poukazy:demo.poukazy.filter(function(p){return !s || (p.kod+' '+p.pro).toLowerCase().indexOf(s)>=0;}) }); }
+    if (akce==='znovu') return res({ ok:true, email:'zakaznik@email.cz' });
+    res({ ok:true });
+  }, 500); });
+}
+
+/* ---------- start ---------- */
+if (DEMO) { $('demoNote').classList.remove('hide'); pin = pin || 'demo'; }
+if (!pin) ukazPin(); else nactiObjednavky();
+if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
