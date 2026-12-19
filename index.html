@@ -47,6 +47,7 @@ nav button.on{color:var(--pkd)}
 .big:active{transform:scale(.985)}
 .big:disabled{opacity:.55}
 .big svg{width:22px;height:22px}
+.light svg{width:20px;height:20px;flex:none}
 .light{width:100%;border-radius:16px;padding:15px;font-weight:600;background:#fff;box-shadow:inset 0 0 0 1.5px var(--pkl);display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .chip{background:var(--pks);color:var(--nv);border-radius:999px;padding:6px 13px;font-weight:600;font-size:15px}
@@ -93,6 +94,7 @@ textarea.inp{min-height:84px;resize:none}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;border-radius:26px 26px 0 0;padding:12px 20px calc(var(--sb) + 22px);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-width:600px;margin:0 auto;max-height:88vh;overflow:auto}
 #sheet.on{transform:none}
 #sheet .grab{width:42px;height:5px;border-radius:3px;background:#E3E6EE;margin:0 auto 14px}
+#sheetX{position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;background:#F1F2F6;color:#3D4A73;font-size:24px;line-height:38px;text-align:center;z-index:2}
 #toast{position:fixed;left:16px;right:16px;top:calc(var(--st) + 12px);z-index:80;background:var(--nv);color:#fff;border-radius:18px;padding:15px 18px;font-weight:600;box-shadow:0 12px 32px -8px rgba(38,47,82,.5);transform:translateY(-150%);transition:transform .3s cubic-bezier(.2,.8,.2,1);text-align:center;max-width:520px;margin:0 auto}
 #toast.on{transform:none}
 #toast.err{background:var(--bad)}
@@ -174,7 +176,7 @@ textarea.inp{min-height:84px;resize:none}
 </nav>
 
 <div id="sheetBg"></div>
-<div id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div id="sheet"><div class="grab"></div><button id="sheetX" aria-label="Zavřít">×</button><div id="sheetBody"></div></div>
 <div id="toast"></div>
 
 <script src="jsQR.js"></script>
@@ -440,7 +442,8 @@ function nactiPoukazy(){
     box.querySelectorAll('.line').forEach(function(l){
       l.onclick = function(){
         var p = r.poukazy[+l.dataset.i];
-        sheet('<div id="shKarta">'+kartaPoukazu(p, false).replace('class="card"','class=""')+'</div>');
+        sheet('<div id="shKarta">'+kartaPoukazu(p, false).replace('class="card"','class=""')+'</div><button id="shZavrit" class="light">Zavřít</button>');
+        $('shZavrit').onclick = zavriSheet;
         navazTlacitka($('shKarta'), p);
       };
     });
@@ -451,6 +454,8 @@ function nactiPoukazy(){
 function sheet(html){ $('sheetBody').innerHTML = html; $('sheetBg').classList.add('on'); $('sheet').classList.add('on'); }
 function zavriSheet(){ $('sheetBg').classList.remove('on'); $('sheet').classList.remove('on'); }
 $('sheetBg').onclick = zavriSheet;
+$('sheetX').onclick = zavriSheet;
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') zavriSheet(); });
 var toastTimer = null;
 function toast(t, chyba){ var e = $('toast'); e.textContent = t; e.classList.toggle('err', !!chyba); e.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ e.classList.remove('on'); }, 2600); }
 
